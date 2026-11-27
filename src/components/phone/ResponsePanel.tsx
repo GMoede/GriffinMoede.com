@@ -11,6 +11,7 @@ export const RESPONSE_WORDS = [
   "A",
   "Like",
   "Want",
+  "Have",
   "Costco Hotdog",
   "Nugget",
   "Am",
