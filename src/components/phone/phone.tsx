@@ -70,7 +70,42 @@ const LATER_IMAGES = [
   ),
 ];
 
+// The phone and nightstand are laid out at a fixed size and the whole stage
+// is scaled down to fit smaller screens (phones, short windows). VISIBLE_WIDTH
+// and VISIBLE_HEIGHT are how much of it must stay on screen: the whole phone,
+// cord included, and the top of the nightstand. The nightstand's sides may be
+// cut off, so on a narrow phone the keys stay big enough to tap.
+const VISIBLE_WIDTH = 640;
+const VISIBLE_HEIGHT = 700;
+
+const stageFit = () => {
+  const scale = Math.min(
+    1,
+    window.innerWidth / VISIBLE_WIDTH,
+    window.innerHeight / VISIBLE_HEIGHT
+  );
+  // Once shrunk (a portrait phone), center the scene vertically instead of
+  // leaving it stuck to the top with empty space below.
+  const top = scale < 1 ? Math.max(0, (window.innerHeight - VISIBLE_HEIGHT * scale) / 2) : 0;
+  return { scale, top };
+};
+
 const Phone: FC = (): ReactElement => {
+  // How much the stage (and the arm with it) is scaled to fit the screen.
+  const scene = useRef<HTMLDivElement>(null);
+  const stageScale = useRef(1);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const { scale, top } = stageFit();
+      stageScale.current = scale;
+      scene.current?.style.setProperty("--stage-scale", String(scale));
+      scene.current?.style.setProperty("--stage-top", `${top}px`);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
+
   // A zero-size box that sits on the cursor; the arm hangs off it, so rotating
   // this box pivots the arm around the cursor.
   const Hand = useRef<HTMLDivElement>(null);
@@ -153,7 +188,16 @@ const Phone: FC = (): ReactElement => {
   // nor jumps on the first mouse move.
   useLayoutEffect(() => {
     const pointer = getLastPointer();
-    if (!pointer) return;
+    if (!pointer) {
+      // Nothing to go on (opened directly, or a touch screen that hasn't been
+      // touched yet): rest the hand below and right of the phone, out of the
+      // way of the Back button, until the first move or tap.
+      const resting = { x: window.innerWidth * 0.75, y: window.innerHeight * 0.8 };
+      mousePosition.current = { ...resting };
+      handPosition.current = { ...resting };
+      setHandPosition(resting.x, resting.y);
+      return;
+    }
     hasMouseMoved.current = true;
     mousePosition.current = { ...pointer };
     handPosition.current = { ...pointer };
@@ -199,7 +243,7 @@ const Phone: FC = (): ReactElement => {
 
     Hand.current.style.left = `${Xposition}px`;
     Hand.current.style.top = `${Yposition}px`;
-    Hand.current.style.transform = `rotate(${tilt}deg)`;
+    Hand.current.style.transform = `rotate(${tilt}deg) scale(${stageScale.current})`;
   };
 
   // Where each arm image sits relative to the cursor so the fingertips line up.
@@ -219,7 +263,7 @@ const Phone: FC = (): ReactElement => {
   // Don't leave the tone playing after navigating away from the page.
   useEffect(() => stopDialTone, []);
 
-  const grabPhone = (e: React.MouseEvent) => {
+  const grabPhone = () => {
     if (phoneState == "hungUp") {
       new Audio("/Phone/audio/pick-up.mp3").play().catch(() => {});
       dialTone.current ??= Object.assign(new Audio("/Phone/audio/dial-tone.mp3"), {
@@ -235,13 +279,18 @@ const Phone: FC = (): ReactElement => {
   };
 
   // Listens on the whole window, not just the phone area, so the hand keeps
-  // following the cursor over the Back button too.
+  // following the cursor over the Back button too. Pointer events cover
+  // touch as well: the hand goes wherever a finger touches or drags.
   useEffect(() => {
-    window.addEventListener("mousemove", moveHand);
-    return () => window.removeEventListener("mousemove", moveHand);
+    window.addEventListener("pointermove", moveHand);
+    window.addEventListener("pointerdown", moveHand);
+    return () => {
+      window.removeEventListener("pointermove", moveHand);
+      window.removeEventListener("pointerdown", moveHand);
+    };
   }, []);
 
-  const moveHand = (e: MouseEvent) => {
+  const moveHand = (e: PointerEvent) => {
     const Xposition = e.clientX;
     const Yposition = e.clientY;
     mousePosition.current.x = Xposition;
@@ -255,7 +304,7 @@ const Phone: FC = (): ReactElement => {
     }
   };
 
-  const pressKeyDown = (e: React.MouseEvent) => {
+  const pressKeyDown = (e: React.PointerEvent) => {
     // A key press must not start a text selection: the secret number opens the
     // overlay while the button is still held, and dragging or a quick double
     // press would otherwise highlight the text that appears under the cursor.
@@ -290,12 +339,17 @@ const Phone: FC = (): ReactElement => {
     setDialingState(null);
   };
 
-  // Releasing the mouse off the key (after dragging away) also ends the press,
-  // so the arm never stays tilted and the key never stays drawn pressed.
+  // Releasing anywhere (after dragging off the key, or a touch the browser
+  // cancels) also ends the press, so the arm never stays tilted and the key
+  // never stays drawn pressed.
   useEffect(() => {
     if (phoneState != "pressing") return;
-    window.addEventListener("mouseup", keyUp);
-    return () => window.removeEventListener("mouseup", keyUp);
+    window.addEventListener("pointerup", keyUp);
+    window.addEventListener("pointercancel", keyUp);
+    return () => {
+      window.removeEventListener("pointerup", keyUp);
+      window.removeEventListener("pointercancel", keyUp);
+    };
   }, [phoneState]);
 
   const handSource =
@@ -321,30 +375,35 @@ const Phone: FC = (): ReactElement => {
         id={`phone-key-${button}`}
         key={button}
         data-key={button}
-        onMouseDown={pressKeyDown}
-        onMouseUp={keyUp}
+        onPointerDown={pressKeyDown}
+        onPointerUp={keyUp}
       ></div>
     );
   });
 
   return (
-    <div className="phone-and-stand">
+    <div className="phone-and-stand" ref={scene}>
       <div ref={Hand} className="hand-pivot">
         <img src={handSource} alt="" className={handClass} style={handOffset} />
       </div>
-      <div className="phone-keys-container">{buttons}</div>
+      <div className="phone-stage">
+        <div className="phone-keys-container">{buttons}</div>
 
-      <div className="phone-container">
-        <img className="phone" src={phoneSource} alt="" />
-        <div className="phone-click-box" onClick={grabPhone}></div>
+        <div className="phone-container">
+          <img className="phone" src={phoneSource} alt="" />
+          <div className="phone-click-box" onClick={grabPhone}></div>
+        </div>
+        <img
+          className="nightstand"
+          src="/NightstandWithPhone/Nightstand.webp"
+          alt=""
+          loading="eager"
+          decoding="sync"
+        />
+        {phoneState != "hungUp" && (
+          <img src="/arm_holding_pixellated.png" className="phone-held"></img>
+        )}
       </div>
-      <img
-        className="nightstand"
-        src="/NightstandWithPhone/Nightstand.webp"
-        alt=""
-        loading="eager"
-        decoding="sync"
-      />
 
       {secretState && (
         <div className="secret-overlay">
@@ -391,10 +450,6 @@ const Phone: FC = (): ReactElement => {
             </>
           )}
         </div>
-      )}
-
-      {phoneState != "hungUp" && (
-        <img src="/arm_holding_pixellated.png" className="phone-held"></img>
       )}
     </div>
   );
