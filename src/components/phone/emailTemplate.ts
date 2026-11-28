@@ -1,15 +1,44 @@
-// The fill-in-the-blanks email offered after Griffin hangs up. Every
-// [Something] becomes a blank for the visitor to fill in, labelled
-// "Something". The [Name] signing it off at the very end is a dropdown of
-// SENDER_NAMES instead, with a "Custom" choice for typing their own.
-export const EMAIL_TEMPLATE = `Dear Griffin,
+// The fill-in-the-blanks emails offered after Griffin hangs up. The visitor
+// flips through them with arrows and picks one; the first is shown first.
+// Add, remove or reorder entries freely. `name` is shown above the letter.
+//
+// Every [Something] in `text` becomes a blank for the visitor to fill in,
+// labelled "Something". The [Name] signing it off at the very end is a
+// dropdown of SENDER_NAMES instead, with a "Custom" choice for typing their own.
+export type EmailTemplate = { name: string; text: string };
 
-I was the one who just called and I wanted to continue our fun conversation. You seem like a [Adjective] person. I am interested in your [Noun] and your collection of antique faux fruit. I think we might have [Noun] in our future. I wanted to see if you could [Verb]. In a platonic way, I find you very attractive. I would not invite you over to dinner if I was cooking [Food]. I hope we are now on clear terms.
+export const EMAIL_TEMPLATES: EmailTemplate[] = [
+    {
+    name: "Breakup",
+    text: `Griffin!
 
-With humble gratitude,
-[Name]`;
+All of your [Plural Noun] are on the front lawn. I can't believe this is the only way to contact you. You are an immature [Noun]hole. You blocked me on [Social Media Platform] and then called my boss [Name] in tears ranting about [Something you did years ago]??? What the fuck. Come grab your [Curse word describing one or many objects] and GET THE HELL OUT OF MY LIFE!!!!
 
-export const SENDER_NAMES = ["Joe", "Steve", "Frank", "Marty"];
+Go fuck yourself,
+[Name]`,
+  },
+  {
+    name: "Haiku",
+    text: `Griffin,
+
+Our last chat was brief,
+
+the jumbled words left my mouth,
+
+let's restart over a drink.
+
+[Name]`,
+  },
+  {
+    name: "Oh Crap",
+    text: `Oh crap, how do I use this damn thing... Gosh darnit!!
+
+Sincerely embarrassed,
+[Name]`,
+  },
+];
+
+export const SENDER_NAMES = ["Joe", "Jim", "John", "Flarnk"];
 
 export type Part =
   | { kind: "text"; text: string }

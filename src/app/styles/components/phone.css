@@ -363,6 +363,42 @@
   margin-bottom: 20px;
 }
 
+.madlib-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.madlib-picker > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.madlib-picker-count {
+  color: rgb(156 163 175);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.contact-page .madlib-email .madlib-picker button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgb(75 85 99);
+  border-radius: 9999px;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.contact-page .madlib-email .madlib-picker button:hover {
+  background: rgb(55 65 81);
+}
+
 .madlib-letter {
   padding: 28px 32px;
   border: 1px solid rgb(75 85 99);

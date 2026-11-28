@@ -1,7 +1,7 @@
 "use client";
 
 import React, { FC, FormEvent, ReactElement, useMemo, useState } from "react";
-import { EMAIL_TEMPLATE, SENDER_NAMES, parseTemplate } from "./emailTemplate";
+import { EMAIL_TEMPLATES, SENDER_NAMES, parseTemplate } from "./emailTemplate";
 
 const CUSTOM = "Custom";
 
@@ -13,9 +13,22 @@ type Props = {
 // The email with blanks for the visitor to fill in, Mad Libs style. Sending
 // saves it on the site for the admin page.
 const MadlibEmail: FC<Props> = ({ onDone }): ReactElement => {
-  const parts = useMemo(() => parseTemplate(EMAIL_TEMPLATE), []);
+  const parsed = useMemo(() => EMAIL_TEMPLATES.map((t) => parseTemplate(t.text)), []);
+  const [choice, setChoice] = useState(0);
+  // What's typed into each draft, kept separately so flipping back to one
+  // finds it as it was left.
+  const [allValues, setAllValues] = useState<string[][]>(() =>
+    parsed.map((parts) => parts.filter((p) => p.kind == "blank").map(() => ""))
+  );
+  const parts = parsed[choice];
   const blanks = parts.filter((p) => p.kind == "blank");
-  const [values, setValues] = useState<string[]>(() => blanks.map(() => ""));
+  const values = allValues[choice];
+  const setValue = (index: number, value: string) =>
+    setAllValues((all) =>
+      all.map((vs, t) => (t == choice ? vs.map((v, j) => (j == index ? value : v)) : vs))
+    );
+  const flip = (step: number) =>
+    setChoice((c) => (c + step + EMAIL_TEMPLATES.length) % EMAIL_TEMPLATES.length);
   const [sender, setSender] = useState("");
   const [customSender, setCustomSender] = useState("");
   // Bots fill in every box, including this hidden one.
@@ -74,7 +87,26 @@ const MadlibEmail: FC<Props> = ({ onDone }): ReactElement => {
   return (
     <form className="madlib-email" onSubmit={send}>
       <h2>The special email form</h2>
-      <p className="madlib-hint">Fill in the blanks.</p>
+      <p className="madlib-hint">
+        {EMAIL_TEMPLATES.length > 1 ? "Pick a draft and fill in the blanks." : "Fill in the blanks."}
+      </p>
+
+      {EMAIL_TEMPLATES.length > 1 && (
+        <div className="madlib-picker">
+          <button type="button" aria-label="Previous draft" onClick={() => flip(-1)}>
+            ‹
+          </button>
+          <span aria-live="polite">
+            {EMAIL_TEMPLATES[choice].name}
+            <span className="madlib-picker-count">
+              {choice + 1} / {EMAIL_TEMPLATES.length}
+            </span>
+          </span>
+          <button type="button" aria-label="Next draft" onClick={() => flip(1)}>
+            ›
+          </button>
+        </div>
+      )}
 
       <div className="madlib-letter">
         {parts.map((p, i) => {
@@ -91,9 +123,7 @@ const MadlibEmail: FC<Props> = ({ onDone }): ReactElement => {
                 maxLength={200}
                 // Grow with what's typed, never narrower than the label.
                 size={Math.max(p.label.length, value.length, 4)}
-                onChange={(e) =>
-                  setValues((vs) => vs.map((v, j) => (j == p.index ? e.target.value : v)))
-                }
+                onChange={(e) => setValue(p.index, e.target.value)}
               />
             );
           }
