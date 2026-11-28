@@ -11,7 +11,9 @@ const GalleryPage: FC = (): ReactElement => {
     y: 0,
   });
 
-  const moveMouse = (e: React.MouseEvent): void => {
+  // Pointer events cover both a hovering mouse and a finger dragging on a
+  // touchscreen, so the wall pans the same way on desktop and mobile.
+  const moveMouse = (e: React.PointerEvent): void => {
     const paintingsContainer = document.querySelector(".paintings-container");
     if (!paintingsContainer) return;
 
@@ -64,7 +66,11 @@ const GalleryPage: FC = (): ReactElement => {
   };
 
   return (
-    <div onMouseMove={moveMouse} className="gallery-background">
+    <div
+      onPointerMove={moveMouse}
+      onPointerDown={moveMouse}
+      className="gallery-background"
+    >
       <BackButton />
       <div
         style={{

@@ -1,7 +1,11 @@
 .gallery-background {
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
+  /* finger drags pan the wall instead of scrolling or zooming the page */
+  touch-action: none;
+  overscroll-behavior: none;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -9,6 +13,7 @@
 
 .paintings-container {
   min-height: 100vh;
+  min-height: 100dvh;
   width: 1000vw;
   display: flex;
   justify-content: center;
