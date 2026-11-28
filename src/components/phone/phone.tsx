@@ -31,6 +31,8 @@ const CALL_AUDIO = ["/Phone/audio/call/this-is-griffin.m4a"];
 // His ringtone: fades in with the black screen, through the same telephone
 // effect, and stops when he presses answer.
 const RINGTONE = "/Phone/audio/call/ringtone.m4a";
+// The ringtone is loud next to the voice clips, so play it quieter.
+const RINGTONE_VOLUME = 0.4;
 // What he says after each of the visitor's replies, in order: the first line
 // after the first reply, and so on. Clean recordings; the telephone effect is
 // added when they play. After the last one he lowers the phone and hangs up,
@@ -111,7 +113,7 @@ const Phone: FC = (): ReactElement => {
   };
   const startRinging = () => {
     stopRinging();
-    ringtone.current = playThroughPhone(RINGTONE, { fadeInMs: FADE_MS, loop: true });
+    ringtone.current = playThroughPhone(RINGTONE, { fadeInMs: FADE_MS, loop: true, volume: RINGTONE_VOLUME });
   };
   // Don't leave it ringing after navigating away.
   useEffect(() => stopRinging, []);

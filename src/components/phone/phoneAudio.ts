@@ -34,12 +34,14 @@ type Options = {
   fadeInMs?: number;
   // Repeats the clip until stopped.
   loop?: boolean;
+  // Output level, 0 (silent) to 1 (full).
+  volume?: number;
 };
 
 // Starts playing src through the telephone effect.
 export const playThroughPhone = (
   src: string,
-  { onEnded, fadeInMs = 0, loop = false }: Options = {}
+  { onEnded, fadeInMs = 0, loop = false, volume: level = 1 }: Options = {}
 ): PhoneVoice => {
   const audio = new Audio(src);
   audio.loop = loop;
@@ -75,7 +77,9 @@ export const playThroughPhone = (
   const volume = (chain[chain.length - 2] as GainNode).gain;
   if (fadeInMs > 0) {
     volume.setValueAtTime(0, ctx.currentTime);
-    volume.linearRampToValueAtTime(1, ctx.currentTime + fadeInMs / 1000);
+    volume.linearRampToValueAtTime(level, ctx.currentTime + fadeInMs / 1000);
+  } else {
+    volume.value = level;
   }
 
   // Measures the clean voice (before the effect) for the mouth movement.
