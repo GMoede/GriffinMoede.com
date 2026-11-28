@@ -5,6 +5,54 @@ import { EMAIL_TEMPLATES, SENDER_NAMES, parseTemplate } from "./emailTemplate";
 
 const CUSTOM = "Custom";
 
+type NamePickerProps = {
+  value: string;
+  onChange: (value: string) => void;
+  label: string;
+};
+
+// A dropdown of SENDER_NAMES with a "Custom" choice that opens a box for
+// typing any name. `value` is the name itself, whichever way it was given.
+const NamePicker: FC<NamePickerProps> = ({ value, onChange, label }): ReactElement => {
+  const [custom, setCustom] = useState(() => value != "" && !SENDER_NAMES.includes(value));
+  return (
+    <span className="madlib-sender">
+      <select
+        className="madlib-blank"
+        aria-label={label}
+        value={custom ? CUSTOM : value}
+        onChange={(e) => {
+          const picked = e.target.value;
+          setCustom(picked == CUSTOM);
+          onChange(picked == CUSTOM ? "" : picked);
+        }}
+      >
+        <option value="" disabled>
+          Name
+        </option>
+        {SENDER_NAMES.map((n) => (
+          <option key={n} value={n}>
+            {n}
+          </option>
+        ))}
+        <option value={CUSTOM}>{CUSTOM}</option>
+      </select>
+      {custom && (
+        <input
+          className="madlib-blank"
+          placeholder={label}
+          aria-label={label}
+          value={value}
+          maxLength={100}
+          size={Math.max(value.length, label.length, 4)}
+          autoFocus
+          onChange={(e) => onChange(e.target.value)}
+        />
+      )}
+    </span>
+  );
+};
+
 type Props = {
   // Called from the "Back to the room" button once it's sent.
   onDone: () => void;
@@ -30,13 +78,12 @@ const MadlibEmail: FC<Props> = ({ onDone }): ReactElement => {
   const flip = (step: number) =>
     setChoice((c) => (c + step + EMAIL_TEMPLATES.length) % EMAIL_TEMPLATES.length);
   const [sender, setSender] = useState("");
-  const [customSender, setCustomSender] = useState("");
   // Bots fill in every box, including this hidden one.
   const [website, setWebsite] = useState("");
   const [status, setStatus] = useState<"editing" | "sending" | "sent" | "error">("editing");
   const [error, setError] = useState("");
 
-  const from = sender == CUSTOM ? customSender.trim() : sender;
+  const from = sender.trim();
   const complete = values.every((v) => v.trim()) && !!from;
 
   const finishedText = () =>
@@ -110,54 +157,34 @@ const MadlibEmail: FC<Props> = ({ onDone }): ReactElement => {
 
       <div className="madlib-letter">
         {parts.map((p, i) => {
-          if (p.kind == "text") return <span key={i}>{p.text}</span>;
-          if (p.kind == "blank") {
-            const value = values[p.index];
+          // Keyed by draft too, so flipping remounts the name pickers with
+          // that draft's values.
+          const key = `${choice}-${i}`;
+          if (p.kind == "text") return <span key={key}>{p.text}</span>;
+          if (p.kind == "sender")
+            return <NamePicker key={key} value={sender} onChange={setSender} label="Your name" />;
+          const value = values[p.index];
+          if (p.isName)
             return (
-              <input
-                key={i}
-                className="madlib-blank"
-                placeholder={p.label}
-                aria-label={p.label}
+              <NamePicker
+                key={key}
                 value={value}
-                maxLength={200}
-                // Grow with what's typed, never narrower than the label.
-                size={Math.max(p.label.length, value.length, 4)}
-                onChange={(e) => setValue(p.index, e.target.value)}
+                onChange={(v) => setValue(p.index, v)}
+                label={p.label}
               />
             );
-          }
           return (
-            <span key={i} className="madlib-sender">
-              <select
-                className="madlib-blank"
-                aria-label="Your name"
-                value={sender}
-                onChange={(e) => setSender(e.target.value)}
-              >
-                <option value="" disabled>
-                  Name
-                </option>
-                {SENDER_NAMES.map((n) => (
-                  <option key={n} value={n}>
-                    {n}
-                  </option>
-                ))}
-                <option value={CUSTOM}>{CUSTOM}</option>
-              </select>
-              {sender == CUSTOM && (
-                <input
-                  className="madlib-blank"
-                  placeholder="Your name"
-                  aria-label="Your name"
-                  value={customSender}
-                  maxLength={100}
-                  size={Math.max(customSender.length, 9)}
-                  autoFocus
-                  onChange={(e) => setCustomSender(e.target.value)}
-                />
-              )}
-            </span>
+            <input
+              key={key}
+              className="madlib-blank"
+              placeholder={p.label}
+              aria-label={p.label}
+              value={value}
+              maxLength={200}
+              // Grow with what's typed, never narrower than the label.
+              size={Math.max(p.label.length, value.length, 4)}
+              onChange={(e) => setValue(p.index, e.target.value)}
+            />
           );
         })}
       </div>

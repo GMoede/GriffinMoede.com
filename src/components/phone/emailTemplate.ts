@@ -3,8 +3,9 @@
 // Add, remove or reorder entries freely. `name` is shown above the letter.
 //
 // Every [Something] in `text` becomes a blank for the visitor to fill in,
-// labelled "Something". The [Name] signing it off at the very end is a
-// dropdown of SENDER_NAMES instead, with a "Custom" choice for typing their own.
+// labelled "Something". Every [Name] is a dropdown of SENDER_NAMES instead,
+// with a "Custom" choice for typing their own. The [Name] at the very end is
+// who the email is from.
 export type EmailTemplate = { name: string; text: string };
 
 export const EMAIL_TEMPLATES: EmailTemplate[] = [
@@ -42,7 +43,7 @@ export const SENDER_NAMES = ["Joe", "Jim", "John", "Flarnk"];
 
 export type Part =
   | { kind: "text"; text: string }
-  | { kind: "blank"; label: string; index: number }
+  | { kind: "blank"; label: string; index: number; isName: boolean }
   | { kind: "sender" };
 
 // Splits the template into plain text and blanks. Blanks are numbered in
@@ -55,10 +56,11 @@ export const parseTemplate = (template: string): Part[] => {
   matches.forEach((m, i) => {
     if (m.index > last) parts.push({ kind: "text", text: template.slice(last, m.index) });
     const label = m[1].trim();
-    // Only the closing signature is the name dropdown; a [Name] elsewhere is
-    // an ordinary blank.
-    const isSender = i == matches.length - 1 && label.toLowerCase() == "name";
-    parts.push(isSender ? { kind: "sender" } : { kind: "blank", label, index: index++ });
+    const isName = label.toLowerCase() == "name";
+    // The closing signature is the sender; a [Name] elsewhere is a blank that
+    // still picks from the same names.
+    const isSender = isName && i == matches.length - 1;
+    parts.push(isSender ? { kind: "sender" } : { kind: "blank", label, index: index++, isName });
     last = m.index + m[0].length;
   });
   if (last < template.length) parts.push({ kind: "text", text: template.slice(last) });
