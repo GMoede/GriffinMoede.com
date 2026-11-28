@@ -24,6 +24,7 @@
   position: absolute;
   background-color: black;
 
+  /* thickness is set by FRAME_WIDTH in GalleryWall.tsx */
   border: 13px solid transparent;
   border-image: url("../../../assets/pixil-frame-0.png") 16 round;
 }
