@@ -256,6 +256,10 @@ const Phone: FC = (): ReactElement => {
   };
 
   const pressKeyDown = (e: React.MouseEvent) => {
+    // A key press must not start a text selection: the secret number opens the
+    // overlay while the button is still held, and dragging or a quick double
+    // press would otherwise highlight the text that appears under the cursor.
+    e.preventDefault();
     const keyElement = e.currentTarget as HTMLDivElement;
     let key: string | number = keyElement.dataset.key;
 
