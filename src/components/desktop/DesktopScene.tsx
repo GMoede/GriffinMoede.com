@@ -1,5 +1,5 @@
 import React, { FC, ReactElement } from "react";
-import ComputerDesktop from "./ComputerDesktop";
+import ComputerScreen from "./ComputerScreen";
 import "../../app/styles/components/desktop.css";
 
 const DesktopScene: FC = (): ReactElement => {
@@ -12,7 +12,7 @@ const DesktopScene: FC = (): ReactElement => {
 
         <div className="monitor">
           <img src="/Desk/monitor.webp" alt="" className="monitor-image" />
-          <ComputerDesktop />
+          <ComputerScreen />
         </div>
 
         <img className="keyboard" src="/Desk/keyboard.webp" alt="" />
