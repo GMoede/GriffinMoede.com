@@ -23,6 +23,9 @@
   flex-grow: 0;
   flex-shrink: 0;
   overflow: hidden;
+  /* Unlike hidden, clip can't be scrolled at all, so focusing or scrolling
+     to the iPod's button can't shift the room. */
+  overflow: clip;
   /* The arm stands in for the mouse, like on the phone page. */
   cursor: none;
 }
@@ -80,16 +83,16 @@
 }
 
 /* Everything on the iPod is measured in sprite pixels: --px is one pixel of
-   the 98x100 sprite, set from the window height in Ipod.tsx. */
+   the 98x106 sprite, set from the window height in Ipod.tsx. */
 .ipod-device {
   --row: calc(var(--px) * 2.75);
   position: absolute;
-  /* Center the iPod itself (sprite x 6-38, y 5-60), not the whole sprite,
+  /* Center the iPod itself (sprite x 6-38, y 11-66), not the whole sprite,
      which also holds the hand to its lower right. */
   left: calc(50% - var(--px) * 22.5);
-  top: calc(50% - var(--px) * 33);
+  top: calc(50% - var(--px) * 38.5);
   width: calc(var(--px) * 98);
-  height: calc(var(--px) * 100);
+  height: calc(var(--px) * 106);
 }
 
 .ipod-case {
@@ -104,12 +107,12 @@
 }
 
 /* Sits behind the case and shows through the transparent hole in it, which
-   is sprite pixels x 10-33, y 9-27. */
+   is sprite pixels x 10-33, y 15-33. */
 .ipod-screen {
   overflow: hidden;
   position: absolute;
   left: calc(var(--px) * 10);
-  top: calc(var(--px) * 9);
+  top: calc(var(--px) * 15);
   width: calc(var(--px) * 24);
   height: calc(var(--px) * 19);
   background-color: rgb(205, 213, 239);
@@ -157,8 +160,32 @@
 }
 
 .song-box {
-  display: block;
-  line-height: var(--row);
+  gap: calc(var(--px) * 0.5);
+}
+
+.song-name {
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-playing {
+  flex-shrink: 0;
+  font-size: 0.8em;
+}
+
+/* Invisible hit area over the wheel's center button (sprite x 18-27,
+   y 46-55). Above the scroll strip so clicks reach it. */
+.ipod-center-button {
+  position: absolute;
+  z-index: 3;
+  left: calc(var(--px) * 18);
+  top: calc(var(--px) * 46);
+  width: calc(var(--px) * 9);
+  height: calc(var(--px) * 9);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
 }
 
 .song-box.selected {
