@@ -244,42 +244,220 @@
   background-color: white;
 }
 
-.icon {
-  position: relative;
-  height: 40px !important;
-}
+/* ---------- Mac OS 7.6-style desktop on the iMac screen ---------- */
 
-.icon-container {
-  /* background-color: blue; */
-  width: 80px;
-  height: 60px;
-  left: 58%;
-  top: 20px;
-  position: relative;
+.mac-desktop {
   display: flex;
-  gap: 3px;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
+  font-family: Charcoal, Chicago, Geneva, "Helvetica Neue", Arial, sans-serif;
 }
 
-.icon-label {
+.mac-desktop .computer-header {
+  display: flex;
+  flex-shrink: 0;
+  height: 18px;
+  padding: 0 10px;
+  background-color: #fff;
+  border-bottom: 1px solid #000;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+.mac-desktop-area {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+.mac-icon {
+  position: absolute;
+  width: 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+}
+
+.mac-icon-image {
+  width: 34px;
+  height: 34px;
+}
+
+.mac-icon-selected .mac-icon-image {
+  filter: brightness(0.45);
+}
+
+.mac-icon-label {
   font-size: 10px;
-  color: black;
-  background-color: rgb(234, 234, 234);
-  line-height: 1;
+  line-height: 1.2;
+  padding: 0 2px;
+  color: #000;
+  background-color: #fff;
+  white-space: nowrap;
+}
+
+.mac-icon-selected .mac-icon-label {
+  color: #fff;
+  background-color: #000;
+}
+
+/* A Mac OS 7-style window. */
+.mac-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  background-color: #fff;
+  border: 1px solid #000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.6);
+  z-index: 5;
+}
+
+.mac-game-window {
+  inset: 4%;
+}
+
+/* Title bar with the classic horizontal pinstripes. */
+.mac-window-titlebar {
+  flex-shrink: 0;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px;
+  border-bottom: 1px solid #000;
+  background: #fff
+    repeating-linear-gradient(#fff 0 1px, #000 1px 2px) 0 4px / 100% 10px
+    no-repeat;
+  background-origin: content-box;
+}
+
+.mac-window-title {
+  padding: 0 8px;
+  background-color: #fff;
+  color: #000;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 14px;
+}
+
+.mac-window-close,
+.mac-window-zoom {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  padding: 0;
+  border: 1px solid #000;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px #fff;
+  cursor: pointer;
+}
+
+.mac-window-close:active {
+  background-color: #000;
+}
+
+.mac-window-zoom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid #000;
+  border-bottom: 1px solid #000;
+}
+
+.mac-window-zoom:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.mac-window-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background-color: #000;
+}
+
+.mac-game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mac-window-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: #fff;
+  color: #000;
+  font-size: 12px;
   text-align: center;
 }
 
-.icon1 {
-  position: relative;
-  width: 100px;
-  height: 100px;
-  background-color: red;
+.mac-progress {
+  width: 60%;
+  height: 10px;
+  border: 1px solid #000;
 }
 
-.icons {
-  /* background-color: blue; */
-  width: 100%;
-  height: 200px;
+.mac-progress-fill {
+  height: 100%;
+  background-color: #000;
+}
+
+/* Real Mac OS 7.6, running in Infinite Mac. */
+.computer-desktop-emulator {
+  background-color: #000;
+}
+
+.mac-emulator {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.mac-emulator-iframe {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border: 0;
+  transform-origin: center center;
+}
+
+.mac-emulator-status {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.mac-emulator-quit {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 8px;
+  font-size: 10px;
+  color: #000;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px solid #000;
+  border-radius: 6px;
+  opacity: 0.7;
+}
+
+.mac-emulator-quit:hover {
+  opacity: 1;
 }

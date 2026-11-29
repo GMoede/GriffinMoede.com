@@ -16,6 +16,20 @@ const nextConfig = {
   // Let the browser reuse images for a day, refreshing them in the background.
   async headers() {
     return [
+      // The Mac OS 7.6 emulator on /profile runs on infinitemac.org and
+      // downloads the resume disk image from here, so allow it to.
+      {
+        source: "/disks/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "https://infinitemac.org" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+          // It reads the disk in pieces, so it needs to see these.
+          {
+            key: "Access-Control-Expose-Headers",
+            value: "Content-Length, Content-Range, Accept-Ranges",
+          },
+        ],
+      },
       {
         source: "/:all*(webp|png|jpg|jpeg|gif|svg)",
         headers: [
