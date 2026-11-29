@@ -56,11 +56,6 @@ const MusicRoom: FC<{ songs: Song[] }> = ({ songs }): ReactElement => {
     }
   };
 
-  const hangUpHeadphones = (e: React.MouseEvent) => {
-    if (headphoneState == "held") setHeadphoneState("off");
-    console.log("hang up");
-  };
-
   const takeOffHeadphones = (e: React.MouseEvent) => {
     if (headphoneState == "on") setHeadphoneState("held");
   };
@@ -78,10 +73,6 @@ const MusicRoom: FC<{ songs: Song[] }> = ({ songs }): ReactElement => {
 
   return (
     <>
-      <div className="hook" onClick={hangUpHeadphones}>
-        {" "}
-        hook
-      </div>
       {/* {headphoneState == "on" && (
         <button
           className="take-off-headphones"
