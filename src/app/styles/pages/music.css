@@ -12,6 +12,8 @@
 }
 
 .music-room {
+  /* Contains the iPod so the room's overflow: hidden clips it. */
+  position: relative;
   width: 100vw;
   height: 100vh;
   display: flex;
@@ -64,12 +66,9 @@
 }
 
 .ipod {
-  position: relative;
-  left: 30vw;
-  height: 100%;
-  width: 100%;
+  position: absolute;
+  inset: 0;
   animation: slideInFromBottom 1.5s ease-in-out forwards;
-  /* overflow: hidden; */
 }
 @keyframes slideInFromBottom {
   0% {
@@ -80,45 +79,86 @@
   }
 }
 
-.ipod-case {
-  user-select: none;
-  -webkit-user-drag: none;
-  /* width: 100vw; */
-  height: 100vh;
-  min-width: 1000px;
-  /* max-width: 600px; */
-  min-height: 1000px;
-  /* max-height: 600px; */
-  /* image-rendering: pixelated; */
+/* Everything on the iPod is measured in sprite pixels: --px is one pixel of
+   the 98x100 sprite, set from the window height in Ipod.tsx. */
+.ipod-device {
+  --row: calc(var(--px) * 2.75);
+  position: absolute;
+  /* Center the iPod itself (sprite x 6-38, y 5-60), not the whole sprite,
+     which also holds the hand to its lower right. */
+  left: calc(50% - var(--px) * 22.5);
+  top: calc(50% - var(--px) * 33);
+  width: calc(var(--px) * 98);
+  height: calc(var(--px) * 100);
 }
 
+.ipod-case {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Sits behind the case and shows through the transparent hole in it, which
+   is sprite pixels x 10-33, y 9-27. */
 .ipod-screen {
   overflow: hidden;
-  width: 250px;
-  height: 198px;
   position: absolute;
-  top: 85px;
-  left: 100px;
+  left: calc(var(--px) * 10);
+  top: calc(var(--px) * 9);
+  width: calc(var(--px) * 24);
+  height: calc(var(--px) * 19);
   background-color: rgb(205, 213, 239);
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
+  font-size: calc(var(--px) * 1.8);
+  line-height: 1;
+}
+
+.ipod-header {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  height: calc(var(--px) * 2.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: black;
+  border-bottom: black 1px solid;
+}
+
+.ipod-battery {
+  height: 60%;
+  position: absolute;
+  right: 6%;
 }
 
 .song-list {
-  overflow: scroll;
-  scrollbar-width: none;
+  flex-grow: 1;
+  overflow: hidden;
   width: 100%;
 }
 
-.song-box {
+.song-box,
+.song-empty {
   width: 100%;
-  height: 28px;
+  height: var(--row);
   display: flex;
-  background-color: rgba(255, 255, 255, 0);
+  align-items: center;
   color: black;
-  font-size: 20px;
-  padding-left: 10px;
+  padding: 0 calc(var(--px) * 0.8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.song-box {
+  display: block;
+  line-height: var(--row);
 }
 
 .song-box.selected {
@@ -126,53 +166,28 @@
   color: white;
 }
 
-.ipod-header {
-  width: 100%;
-  height: 28px;
-  display: flex;
-  align-items: center;
+.song-empty {
   justify-content: center;
-  background-color: rgba(255, 255, 255, 0);
-  color: black;
-  font-size: 20px;
-  border-bottom: black 1px solid;
+  color: rgba(0, 0, 0, 0.5);
 }
 
-.ipod-battery {
-  height: 20px;
-  position: absolute;
-  left: 88%;
-}
-
+/* Invisible strip over the whole room: scrolling it turns the wheel. Its
+   scroll range is one 28px step per song. */
 .ipod-screen-2 {
-  overflow: scroll;
+  overflow-y: scroll;
   scrollbar-width: none;
-  width: 100vw;
-  height: calc(100vh + 198px);
   position: absolute;
-  top: 0px;
-  right: 30vw;
-  /* background-color: rgba(65, 99, 223, 0.295); */
-  /* display: flex;
-  flex-direction: column; */
-  gap: 3px;
-  /* flex-grow: 0;
-  flex-shrink: 0; */
+  inset: 0;
   z-index: 2;
 }
+.ipod-screen-2::-webkit-scrollbar {
+  display: none;
+}
 .spacer {
-  width: 100%;
-  height: calc(100vh);
-  /* background-color: rgba(0, 255, 255, 0.236); */
-  /* position: relative; */
+  height: 100%;
 }
 
 .fake-song {
-  width: 100%;
   height: 28px;
-  display: flex;
-  /* background-color: rgba(17, 17, 17, 0.233); */
-  color: rgba(0, 0, 0, 0.128);
-  font-size: 20px;
-  /* position: relative; */
+  color: transparent;
 }

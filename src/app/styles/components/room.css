@@ -108,6 +108,47 @@
   transform: rotateX(110deg) rotate(180deg);
 }
 
+.ceiling-light.on {
+  filter: drop-shadow(0 0 6px rgba(255, 236, 180, 0.95))
+    drop-shadow(0 0 18px rgba(255, 220, 140, 0.6));
+}
+
+/* With the lights on, the room is lit from the ceiling lamp: a warm glow
+   around the lamp that falls off into shadow toward the floor and corners.
+   Room.tsx sets --lamp-x / --lamp-y to where the lamp is on screen. */
+.overlay-lit,
+.overlay-lamp-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.overlay-lit {
+  background: radial-gradient(
+    ellipse 95% 120% at var(--lamp-x, 50%) var(--lamp-y, 12%),
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0) 20%,
+    rgba(10, 0, 20, 0.35) 60%,
+    rgba(10, 0, 20, 0.65) 100%
+  );
+}
+
+/* A separate element (not a pseudo-element of .overlay-lit) so the blend
+   reaches the room behind it instead of only the overlay's own background. */
+.overlay-lamp-glow {
+  mix-blend-mode: soft-light;
+  background: radial-gradient(
+    ellipse 55% 60% at var(--lamp-x, 50%) var(--lamp-y, 12%),
+    rgba(255, 240, 200, 0.9) 0%,
+    rgba(255, 225, 160, 0.4) 35%,
+    rgba(255, 225, 160, 0) 70%
+  );
+}
+
 .light-switch {
   background-image: url("../../../assets/lightswitch.png");
   background-size: cover;

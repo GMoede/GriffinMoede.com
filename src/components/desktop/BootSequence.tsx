@@ -10,6 +10,9 @@ const EXTENSION_EVERY_MS = 300;
 
 type Stage = "grey" | "happy" | "welcome";
 
+// The name on the startup dialog, shown before a lavender "OS".
+const WORDMARK_NAME = "Griffin";
+
 const svgProps = {
   width: "100%",
   height: "100%",
@@ -142,11 +145,19 @@ const BootSequence: FC<BootSequenceProps> = ({ onDone }): ReactElement => {
         )}
         {stage === "welcome" && (
           <>
-            <div className="boot-welcome">
-              <div className="boot-welcome-title">Welcome to Mac OS</div>
-              <div className="boot-welcome-subtitle">Starting Up…</div>
-              <div className="mac-progress boot-progress">
-                <div className="mac-progress-fill boot-progress-fill" />
+            <div className="boot-dialog">
+              <div className="boot-dialog-panel">
+                <div className="boot-logo">
+                  <HappyComputer />
+                </div>
+                <div className="boot-wordmark">
+                  {WORDMARK_NAME}
+                  <span className="boot-wordmark-os">OS</span>
+                </div>
+              </div>
+              <div className="boot-dialog-status">Starting Up…</div>
+              <div className="boot-progress">
+                <div className="boot-progress-fill" />
               </div>
             </div>
             <div className="boot-extensions">

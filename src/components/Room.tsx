@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC, ReactElement, useEffect, useRef } from "react";
+import React, { FC, ReactElement, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLights } from "../contexts/LightsContext";
 import { useAudio } from "../contexts/AudioContext";
@@ -41,6 +41,33 @@ const Room: FC = (): ReactElement => {
     if (MUSIC_ENABLED) toggleAudio();
   };
 
+  // Where the ceiling lamp sits on screen, so the room's lighting can spread
+  // out from it. The room scales with the window, so measure it rather than
+  // hard-coding a spot.
+  const ceilingLight = useRef<HTMLImageElement | null>(null);
+  const [lampPosition, setLampPosition] = useState({ x: 50, y: 12 });
+
+  useEffect(() => {
+    const measure = () => {
+      const lamp = ceilingLight.current;
+      if (!lamp) return;
+      const r = lamp.getBoundingClientRect();
+      if (r.width === 0) return;
+      setLampPosition({
+        x: ((r.left + r.width / 2) / window.innerWidth) * 100,
+        y: ((r.top + r.height * 0.7) / window.innerHeight) * 100,
+      });
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const lamp = ceilingLight.current;
+    lamp?.addEventListener("load", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      lamp?.removeEventListener("load", measure);
+    };
+  }, []);
+
   // Resolves once the phone page's images are downloaded and decoded.
   const phoneAssetsReady = useRef<Promise<unknown> | null>(null);
   // Holds the decoded images so the browser keeps them in memory.
@@ -76,6 +103,19 @@ const Room: FC = (): ReactElement => {
   return (
     <div className="flex flex-row">
       <div className={areLightsOn ? "" : "overlay-dark"}></div>
+      {areLightsOn &&
+        ["overlay-lit", "overlay-lamp-glow"].map((className) => (
+          <div
+            key={className}
+            className={className}
+            style={
+              {
+                "--lamp-x": `${lampPosition.x}%`,
+                "--lamp-y": `${lampPosition.y}%`,
+              } as React.CSSProperties
+            }
+          ></div>
+        ))}
       <section id="room-container">
         <div id="room">
           <div
@@ -118,7 +158,11 @@ const Room: FC = (): ReactElement => {
           </figure>
           <figure className="b"></figure>
           <figure className="t">
-            <img className="ceiling-light" src="/MainRoom/CielingLamp.webp" />
+            <img
+              ref={ceilingLight}
+              className={areLightsOn ? "ceiling-light on" : "ceiling-light"}
+              src="/MainRoom/CielingLamp.webp"
+            />
           </figure>
         </div>
         {/* Same perspective as #room, but a separate 3D scene, so the walls

@@ -2,184 +2,110 @@
 import React, { FC, ReactElement, useState, useEffect, useRef } from "react";
 import "../app/styles/pages/music.css";
 
-interface songListBoundaries {
-  top: number;
-  bottom: number;
+// A file in public/Music/songs, listed by src/app/music/page.tsx.
+export interface Song {
+  name: string;
+  src: string;
 }
 
-const IpodScreen: FC = (): ReactElement => {
-  const [songList, setSongList] = useState<string[]>([]);
-  const [ipodWheelPosition, setIpodWheePosition] = useState<number>(1);
+// The iPod sprite is 98x100 pixels; the screen is the transparent hole in it.
+const SPRITE_HEIGHT = 100;
+// Height of one song row on the screen, in sprite pixels. Must match
+// --row in music.css.
+const ROW_UNITS = 2.75;
+const VISIBLE_ROWS = 6;
+// Row height in the invisible scroll strip that turns the wheel.
+const WHEEL_STEP = 28;
+
+const IpodScreen: FC<{ songs: Song[] }> = ({
+  songs: songList,
+}): ReactElement => {
+  const [ipodWheelPosition, setIpodWheelPosition] = useState<number>(1);
   const [selectedSong, setSelectedSong] = useState<number>(0);
-  const [songListBoundaries, setSongListBoundaries] =
-    useState<songListBoundaries>({ top: 0, bottom: 5 });
+  const [topRow, setTopRow] = useState<number>(0);
+  // Screen pixels per sprite pixel. A whole number keeps the pixel art sharp.
+  const [scale, setScale] = useState<number>(10);
   const songListRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const songs = [
-      "song1",
-      "song2",
-      "song3",
-      "song4",
-      "song5",
-      "song6",
-      "song7",
-      "song8",
-      "song9",
-      "song10",
-      "song11",
-    ];
-    setSongList(songs);
+    const fit = () =>
+      setScale(Math.max(6, Math.round(window.innerHeight / SPRITE_HEIGHT)));
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, []);
 
   useEffect(() => {
-    songListRef.current.scrollTop = songListBoundaries.top * 28;
-  }, [songListBoundaries]);
+    if (!songListRef.current) return;
+    songListRef.current.scrollTop = topRow * ROW_UNITS * scale;
+  }, [topRow, scale]);
 
-  const songs = songList.map((song, index) => {
-    return (
-      <div
-        className={`song-box ${selectedSong == index ? "selected" : ""}`}
-        key={index}
-      >
-        {song}
-      </div>
+  const spinWheel = (e: React.UIEvent<HTMLDivElement>) => {
+    if (!songList.length) return;
+    const scrolled = e.currentTarget.scrollTop;
+    const newSelectedSong = Math.min(
+      Math.floor(scrolled / WHEEL_STEP),
+      songList.length - 1,
     );
-  });
+    if (newSelectedSong == selectedSong) return;
 
-  const fakeSongs: any = [];
-  for (let i = 0; i < 6; i++) {
-    fakeSongs.push(<div className="fake-song">{i}</div>);
-  }
-  songList.forEach((song) => {
-    fakeSongs.push(<div className="fake-song">{song}</div>);
-  });
+    // Turn the wheel one notch in the direction of the scroll.
+    const step = newSelectedSong > selectedSong ? 1 : -1;
+    setIpodWheelPosition(((ipodWheelPosition - 1 + step + 7) % 7) + 1);
 
-  const spinWheel = (e: any) => {
-    const target = e.target as HTMLElement;
-    console.log("target SCroll", target.scrollTop);
-    console.log("selectedSong", selectedSong);
-    const songHeight = 28;
+    // Keep the selected song on screen.
+    if (newSelectedSong < topRow) setTopRow(newSelectedSong);
+    else if (newSelectedSong >= topRow + VISIBLE_ROWS)
+      setTopRow(newSelectedSong - VISIBLE_ROWS + 1);
 
-    const currentScrollheight = target.scrollTop;
-    console.log("currentScrollheight", currentScrollheight);
-
-    const numberOfSongs = songList.length;
-
-    // This is the new selected song based on the current scroll.
-    console.log();
-    let newSelectedSong = Math.floor(currentScrollheight / songHeight);
-    if (newSelectedSong >= numberOfSongs) newSelectedSong = numberOfSongs - 1;
-
-    //Check if it is different from the old selected song and move the wheel accordingly
-    if (newSelectedSong > selectedSong) {
-      if (ipodWheelPosition == 7) {
-        setIpodWheePosition(1);
-      } else {
-        setIpodWheePosition(ipodWheelPosition + 1);
-      }
-
-      //check if current song is at bottom of screen
-      if (selectedSong >= songListBoundaries.bottom) {
-        setSongListBoundaries({
-          top: songListBoundaries.top + 1,
-          bottom: songListBoundaries.bottom + 1,
-        });
-        // songListRef.current.scrollTop += songHeight;
-      }
-      setSelectedSong(newSelectedSong);
-      //
-    } else if (newSelectedSong < selectedSong) {
-      if (ipodWheelPosition == 1) {
-        setIpodWheePosition(7);
-      } else {
-        setIpodWheePosition(ipodWheelPosition - 1);
-      }
-
-      //check if current song is at bottom of screen
-      if (selectedSong <= songListBoundaries.top) {
-        setSongListBoundaries({
-          top: songListBoundaries.top - 1,
-          bottom: songListBoundaries.bottom - 1,
-        });
-        // songListRef.current.scrollTop -= songHeight;
-      }
-      setSelectedSong(newSelectedSong);
-    }
-
-    // //
-    // // SCROLLING DOWN
-    // check if the current scroll position has moved down far enough
-    // if (target.scrollTop > currentIpodScroll + spinSpeed) {
-    //   // check if the wheel position is at the end
-    //   if (ipodWheelPosition == 7) {
-    //     setIpodWheePosition(1);
-    //   } else {
-    //     setIpodWheePosition(ipodWheelPosition + 1);
-    //   }
-    // }
-
-    //   // check if the selected song is at the end of the song list
-    //   if (selectedSong < songs.length) setSelectedSong(selectedSong + 1);
-    //   setCurrentIpodScroll(target.scrollTop);
-
-    //   //check if current song is at bottom of screen
-    //   if (selectedSong == songListBoundaries.bottom) {
-    //     songListRef.current.scrollTop += spinSpeed;
-    //     setSongListBoundaries({
-    //       top: songListBoundaries.top + 1,
-    //       bottom: songListBoundaries.bottom + 1,
-    //     });
-    //   }
-
-    //   //
-    //   // SCROLLING UP
-    //   // check if the current scroll position has moved up far enough
-    // } else if (target.scrollTop < currentIpodScroll - spinSpeed) {
-    //   // check if the wheel position is at the beginning
-    //   if (ipodWheelPosition == 1) {
-    //     setIpodWheePosition(7);
-    //   } else {
-    //     setIpodWheePosition(ipodWheelPosition - 1);
-    //   }
-
-    //   // check if the selected song is at the beginning of the song list
-    //   if (selectedSong > 0) setSelectedSong(selectedSong - 1);
-    //   setCurrentIpodScroll(target.scrollTop);
-
-    //   //check if current song is at top of screen
-    //   if (selectedSong == songListBoundaries.top) {
-    //     songListRef.current.scrollTop -= spinSpeed;
-    //     setSongListBoundaries({
-    //       top: songListBoundaries.top - 1,
-    //       bottom: songListBoundaries.bottom - 1,
-    //     });
-    //   }
-    // }
+    setSelectedSong(newSelectedSong);
   };
 
   return (
     <div className="ipod">
-      <img
-        src={`Music/ipod_images/ipod_${ipodWheelPosition}.png`}
-        className="ipod-case"
-      />
-      <div className="ipod-screen">
-        <div className="ipod-header">
-          <span>iPod</span>
-          <img
-            src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Font_Awesome_5_solid_battery-half.svg"
-            alt=""
-            className="ipod-battery"
-          />
-        </div>
-        <div className="song-list bg-red-200" ref={songListRef}>
-          {songs}
+      <div
+        className="ipod-device"
+        style={{ "--px": `${scale}px` } as React.CSSProperties}
+      >
+        <img
+          src={`/Music/ipod_images/ipod_${ipodWheelPosition}.png`}
+          className="ipod-case"
+          alt="iPod"
+        />
+        <div className="ipod-screen">
+          <div className="ipod-header">
+            <span>iPod</span>
+            <img
+              src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Font_Awesome_5_solid_battery-half.svg"
+              alt=""
+              className="ipod-battery"
+            />
+          </div>
+          <div className="song-list" ref={songListRef}>
+            {songList.length ? (
+              songList.map((song, index) => (
+                <div
+                  className={`song-box ${selectedSong == index ? "selected" : ""}`}
+                  key={index}
+                >
+                  {song.name}
+                </div>
+              ))
+            ) : (
+              <div className="song-empty">No songs</div>
+            )}
+          </div>
         </div>
       </div>
+
+      {/* An invisible strip over the page: scrolling it turns the wheel. */}
       <div className="ipod-screen-2" onScroll={spinWheel}>
         <div className="spacer"></div>
-        {fakeSongs}
+        {songList.map((song, index) => (
+          <div className="fake-song" key={index}>
+            {song.name}
+          </div>
+        ))}
       </div>
     </div>
   );

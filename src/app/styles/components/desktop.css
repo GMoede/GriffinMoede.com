@@ -527,7 +527,9 @@
 .boot-screen {
   cursor: default;
   font-family: Charcoal, Chicago, Geneva, "Helvetica Neue", Arial, sans-serif;
-  background-color: #8a8a8a;
+  /* The classic 50% grey dither. */
+  background: repeating-conic-gradient(#999 0 25%, #b8b8b8 0 50%) 0 0 / 2px
+    2px;
   animation: screen-warm-up 0.6s ease-out;
 }
 
@@ -562,39 +564,85 @@
   transform: translate(-50%, -50%);
 }
 
-.boot-welcome {
+/* The startup dialog: a platinum box holding a white panel with the logo
+   and name, then "Starting Up…" and a progress bar. */
+.boot-dialog {
   position: absolute;
   left: 50%;
-  top: 45%;
-  width: 52%;
-  padding: 4% 3% 3%;
+  top: 42%;
+  width: 58cqw;
+  padding: 4cqw 5.5cqw 3.4cqw;
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  background-color: #fff;
+  background-color: #e3e3e3;
   border: 1px solid #000;
-  box-shadow: 2px 2px 0 #000;
   color: #000;
 }
 
-.boot-welcome-title {
-  font-size: 4.6cqw;
-  white-space: nowrap;
-  font-weight: bold;
+.boot-dialog-panel {
+  width: 100%;
+  aspect-ratio: 349 / 222;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  background-color: #fff;
+  border: 1px solid #333;
 }
 
-.boot-welcome-subtitle {
-  font-size: 2.8cqw;
+/* An original logo: the smiling computer on a lavender and grey tile. */
+.boot-logo {
+  width: 15cqw;
+  height: 11.6cqw;
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  padding: 1.4cqw 0;
+  background: linear-gradient(90deg, #7b7bd6 50%, #b5b5b5 50%);
+}
+
+.boot-logo svg {
+  width: auto;
+  height: 100%;
+}
+
+.boot-wordmark {
+  font-family: Garamond, "Apple Garamond", "EB Garamond", Georgia,
+    "Times New Roman", serif;
+  font-size: 9.5cqw;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+  transform: scaleX(0.86);
+}
+
+.boot-wordmark-os {
+  margin-left: 0.25em;
+  color: #7b7bd6;
+}
+
+.boot-dialog-status {
+  margin-top: 2.8cqw;
+  font-size: 2.6cqw;
+  font-weight: bold;
+  letter-spacing: 0.04em;
 }
 
 .boot-progress {
-  width: 80%;
+  width: 27cqw;
+  height: 2cqw;
+  margin-top: 1.6cqw;
+  background-color: #ccccff;
+  border: 1px solid #222;
 }
 
 .boot-progress-fill {
+  height: 100%;
   width: 0;
+  background-color: #555;
   animation: boot-progress 2.6s linear forwards;
 }
 
