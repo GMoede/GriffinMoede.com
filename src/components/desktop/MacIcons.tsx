@@ -10,19 +10,6 @@ const svgProps = {
   "aria-hidden": true,
 };
 
-export const HardDiskIcon: FC = (): ReactElement => (
-  <svg {...svgProps}>
-    <rect x="2" y="10" width="28" height="14" fill="#000" />
-    <rect x="3" y="11" width="26" height="12" fill="#ccc" />
-    <rect x="3" y="11" width="26" height="2" fill="#eee" />
-    <rect x="3" y="21" width="26" height="2" fill="#999" />
-    <rect x="5" y="18" width="3" height="2" fill="#0c0" />
-    <rect x="10" y="18" width="16" height="1" fill="#777" />
-    <rect x="4" y="24" width="2" height="2" fill="#000" />
-    <rect x="26" y="24" width="2" height="2" fill="#000" />
-  </svg>
-);
-
 export const DocumentIcon: FC = (): ReactElement => (
   <svg {...svgProps}>
     <path d="M6 2h14l6 6v22H6z" fill="#000" />

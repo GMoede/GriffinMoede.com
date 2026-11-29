@@ -64,7 +64,8 @@ const DesktopIcon: FC<DesktopIconProps> = ({
 
   const style: React.CSSProperties = position
     ? { left: position.left, top: position.top }
-    : { left: `${startLeft}%`, top: `${startTop}%` };
+    : // Keep the icon (72px wide) fully on small screens.
+      { left: `min(${startLeft}%, calc(100% - 76px))`, top: `${startTop}%` };
 
   return (
     <div

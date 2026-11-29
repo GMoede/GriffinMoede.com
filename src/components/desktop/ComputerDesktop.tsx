@@ -5,14 +5,13 @@ import DesktopHeader from "./DesktopHeader";
 import DesktopIcon from "./DesktopIcon";
 import UnityGameWindow from "./UnityGameWindow";
 import ResumeWindow from "./ResumeWindow";
-import MacEmulator from "./MacEmulator";
-import { DocumentIcon, GameIcon, HardDiskIcon } from "./MacIcons";
+import { DocumentIcon, GameIcon } from "./MacIcons";
 import "../../app/styles/components/desktop.css";
 
-type Mode = "desktop" | "resume" | "game" | "emulator";
+type Mode = "desktop" | "resume" | "game";
 
-// The iMac's screen: a Mac OS 7.6-style desktop with the resume, the Unity
-// game, and "Macintosh HD", which boots real Mac OS 7.6 in an emulator.
+// The iMac's screen: a Mac OS 7.6-style desktop with the resume and the Unity
+// game.
 const ComputerDesktop: FC = (): ReactElement => {
   const [currentTime, setCurrentTime] = useState<string>("");
   const [mode, setMode] = useState<Mode>("desktop");
@@ -32,37 +31,22 @@ const ComputerDesktop: FC = (): ReactElement => {
 
   const backToDesktop = useCallback(() => setMode("desktop"), []);
 
-  if (mode === "emulator") {
-    return (
-      <div className="computer-desktop computer-desktop-emulator">
-        <MacEmulator onClose={backToDesktop} />
-      </div>
-    );
-  }
-
   return (
     <div className="computer-desktop mac-desktop">
       <DesktopHeader currentTime={currentTime} closeup={false} />
       <div className="mac-desktop-area">
         <DesktopIcon
-          label="Macintosh HD"
-          icon={<HardDiskIcon />}
-          startLeft={84}
-          startTop={3}
-          onOpen={() => setMode("emulator")}
-        />
-        <DesktopIcon
           label="My Resume"
           icon={<DocumentIcon />}
           startLeft={84}
-          startTop={27}
+          startTop={3}
           onOpen={() => setMode("resume")}
         />
         <DesktopIcon
           label="My Game"
           icon={<GameIcon />}
           startLeft={84}
-          startTop={51}
+          startTop={27}
           onOpen={() => setMode("game")}
         />
         {mode === "resume" && <ResumeWindow onClose={backToDesktop} />}

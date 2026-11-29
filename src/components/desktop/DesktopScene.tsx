@@ -12,6 +12,7 @@ const DesktopScene: FC = (): ReactElement => {
 
         <div className="monitor">
           <img src="/Desk/monitor.webp" alt="" className="monitor-image" />
+          <div className="monitor-screen-backing" />
           <ComputerScreen />
         </div>
 

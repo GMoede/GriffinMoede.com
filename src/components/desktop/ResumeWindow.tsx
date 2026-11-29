@@ -2,7 +2,7 @@ import React, { FC, ReactElement } from "react";
 import MacWindow from "./MacWindow";
 
 // public/resume.png is rendered from public/resume.pdf by
-// scripts/build-resume-disk.sh. An image shows the same on every device,
+// scripts/build-resume-image.sh. An image shows the same on every device,
 // including phones, which can't show a PDF inside a page.
 const RESUME_IMAGE = "/resume.png";
 const RESUME_PDF = "/resume.pdf";
