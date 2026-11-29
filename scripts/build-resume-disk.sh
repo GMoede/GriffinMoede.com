@@ -1,5 +1,6 @@
 #!/bin/bash
-# Builds public/disks/resume.dsk: a 1.44 MB classic Mac (HFS) floppy image
+# Builds public/resume.png (shown in the "My Resume" window) and
+# public/disks/resume.dsk: a 1.44 MB classic Mac (HFS) floppy image
 # holding the resume as files that SimpleText opens in Mac OS 7.6:
 #   "Resume (picture)" - public/resume.pdf rendered as a PICT image
 #   "Resume (text)"    - a plain-text copy
@@ -19,6 +20,11 @@ trap 'humount >/dev/null 2>&1 || true; rm -rf "$WORK"' EXIT
 # A multi-page resume becomes "Resume (picture) 1", "Resume (picture) 2", ...
 magick -density 96 "$PDF" -background white -alpha remove \
   -colorspace Gray -colors 16 -type Palette "$WORK/page-%d.pict"
+
+# Web image for the "My Resume" window on /profile: all pages stacked into
+# one image, at 2x resolution so it stays sharp on high-density screens.
+magick -density 192 "$PDF" -background white -alpha remove -append \
+  -strip -define png:compression-level=9 public/resume.png
 
 # Text: extract it, tidy the spacing, and convert to Mac Roman with
 # carriage-return line endings, as classic Mac OS expects.

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { FC, ReactElement, useEffect, useRef, useState } from "react";
+import MacWindow from "./MacWindow";
 
 // Where the Unity WebGL build lives. Export the game from Unity with
 // File > Build Settings > WebGL, then copy the build output's "Build" folder to
@@ -94,46 +95,36 @@ const UnityGameWindow: FC<UnityGameWindowProps> = ({
   }, []);
 
   return (
-    <div className="mac-window mac-game-window" role="dialog" aria-label={GAME_TITLE}>
-      <div className="mac-window-titlebar">
-        <button
-          className="mac-window-close"
-          onClick={onClose}
-          aria-label="Close game"
-        />
-        <span className="mac-window-title">{GAME_TITLE}</span>
-        <button
-          className="mac-window-zoom"
-          onClick={() => instanceRef.current?.SetFullscreen(1)}
-          disabled={!loaded}
-          aria-label="Play full screen"
-          title="Full screen"
-        />
-      </div>
-      <div className="mac-window-body">
-        <canvas
-          ref={canvasRef}
-          id="unity-canvas"
-          className="mac-game-canvas"
-          tabIndex={-1}
-        />
-        {!loaded && (
-          <div className="mac-window-status">
-            {error ?? (
-              <>
-                <span>Loading…</span>
-                <div className="mac-progress">
-                  <div
-                    className="mac-progress-fill"
-                    style={{ width: `${Math.round(progress * 100)}%` }}
-                  />
-                </div>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+    <MacWindow
+      title={GAME_TITLE}
+      className="mac-game-window"
+      onClose={onClose}
+      onZoom={() => instanceRef.current?.SetFullscreen(1)}
+      zoomLabel="Play full screen"
+      zoomDisabled={!loaded}
+    >
+      <canvas
+        ref={canvasRef}
+        id="unity-canvas"
+        className="mac-game-canvas"
+        tabIndex={-1}
+      />
+      {!loaded && (
+        <div className="mac-window-status">
+          {error ?? (
+            <>
+              <span>Loading…</span>
+              <div className="mac-progress">
+                <div
+                  className="mac-progress-fill"
+                  style={{ width: `${Math.round(progress * 100)}%` }}
+                />
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </MacWindow>
   );
 };
 

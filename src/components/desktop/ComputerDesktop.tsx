@@ -1,22 +1,21 @@
 "use client";
 
 import React, { FC, ReactElement, useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import DesktopHeader from "./DesktopHeader";
 import DesktopIcon from "./DesktopIcon";
 import UnityGameWindow from "./UnityGameWindow";
+import ResumeWindow from "./ResumeWindow";
 import MacEmulator from "./MacEmulator";
 import { DocumentIcon, GameIcon, HardDiskIcon } from "./MacIcons";
 import "../../app/styles/components/desktop.css";
 
-type Mode = "desktop" | "game" | "emulator";
+type Mode = "desktop" | "resume" | "game" | "emulator";
 
 // The iMac's screen: a Mac OS 7.6-style desktop with the resume, the Unity
 // game, and "Macintosh HD", which boots real Mac OS 7.6 in an emulator.
 const ComputerDesktop: FC = (): ReactElement => {
   const [currentTime, setCurrentTime] = useState<string>("");
   const [mode, setMode] = useState<Mode>("desktop");
-  const router = useRouter();
 
   useEffect(() => {
     const update = (): void =>
@@ -57,7 +56,7 @@ const ComputerDesktop: FC = (): ReactElement => {
           icon={<DocumentIcon />}
           startLeft={84}
           startTop={27}
-          onOpen={() => router.push("/profile/documents")}
+          onOpen={() => setMode("resume")}
         />
         <DesktopIcon
           label="My Game"
@@ -66,6 +65,7 @@ const ComputerDesktop: FC = (): ReactElement => {
           startTop={51}
           onOpen={() => setMode("game")}
         />
+        {mode === "resume" && <ResumeWindow onClose={backToDesktop} />}
         {mode === "game" && <UnityGameWindow onClose={backToDesktop} />}
       </div>
     </div>

@@ -461,3 +461,30 @@
 .mac-emulator-quit:hover {
   opacity: 1;
 }
+
+/* Keeps the title centered when a window has no zoom box. */
+.mac-window-zoom-spacer {
+  width: 11px;
+}
+
+.mac-resume-window {
+  inset: 3% 6%;
+}
+
+.mac-resume-window .mac-window-body {
+  background-color: #fff;
+}
+
+/* A scrolling page, like SimpleText showing a picture. */
+.mac-resume-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.mac-resume-page {
+  display: block;
+  width: 100%;
+  height: auto;
+}
