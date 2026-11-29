@@ -1,17 +1,26 @@
 "use client";
 
-import React, { FC, ReactElement, useCallback, useState } from "react";
+import React, { FC, ReactElement, useCallback, useEffect, useRef, useState } from "react";
 import ComputerDesktop from "./ComputerDesktop";
 import BootSequence from "./BootSequence";
 import { playStartupChime } from "./startupChime";
 
 type Power = "off" | "booting" | "on";
 
-// The iMac starts switched off. Pressing the power button on the front of the
-// iMac plays a startup chime and boot sequence, then shows the desktop.
-// Pressing it again switches the iMac off.
+// The iMac boots as soon as the page opens: it plays a startup chime and boot
+// sequence, then shows the desktop. The power button on the front of the iMac
+// switches it off, and pressing it again boots it back up.
 const ComputerScreen: FC = (): ReactElement => {
-  const [power, setPower] = useState<Power>("off");
+  const [power, setPower] = useState<Power>("booting");
+  const chimed = useRef(false);
+
+  // Browsers may block sound before the visitor has interacted with the page,
+  // in which case the boot runs silently.
+  useEffect(() => {
+    if (chimed.current) return;
+    chimed.current = true;
+    playStartupChime();
+  }, []);
 
   const finishBooting = useCallback(() => setPower("on"), []);
 
