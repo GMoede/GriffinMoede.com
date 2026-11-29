@@ -11,7 +11,7 @@ export interface Song {
 // The iPod sprite is 98x106 pixels; the screen is the transparent hole in it.
 const SPRITE_HEIGHT = 106;
 const IMAGES = "/Music/ipod_images_updated";
-// Wheel frames ipod_1.png to ipod_10.png, turned one per song scrolled.
+// Wheel frames ipod_1.png to ipod_10.png, turned one per step scrolled.
 const WHEEL_FRAMES = 10;
 // Height of one song row on the screen, in sprite pixels. Must match
 // --row in music.css.
@@ -94,27 +94,54 @@ const IpodScreen: FC<{ songs: Song[] }> = ({
     }, PRESS_MS);
   };
 
-  const spinWheel = (e: React.UIEvent<HTMLDivElement>) => {
-    if (!songList.length) return;
-    const scrolled = e.currentTarget.scrollTop;
-    const newSelectedSong = Math.min(
-      Math.floor(scrolled / WHEEL_STEP),
-      songList.length - 1,
-    );
-    if (newSelectedSong == selectedSong) return;
+  // Keep the selected song on screen.
+  useEffect(() => {
+    setTopRow((top) => {
+      if (selectedSong < top) return selectedSong;
+      if (selectedSong >= top + VISIBLE_ROWS)
+        return selectedSong - VISIBLE_ROWS + 1;
+      return top;
+    });
+  }, [selectedSong]);
+
+  // Scroll distance not yet turned into a step, signed by direction.
+  const scrollLeft = useRef(0);
+  const lastTouchY = useRef<number | null>(null);
+
+  // Scrolling turns the wheel and moves the selection one song per
+  // WHEEL_STEP pixels. The wheel keeps turning past either end of the list;
+  // the selection just stays on the first or last song.
+  const spinWheel = (delta: number) => {
+    if (!songList.length || !delta) return;
+    // Changing direction starts over, so the selection moves back at once.
+    if (Math.sign(delta) != Math.sign(scrollLeft.current))
+      scrollLeft.current = 0;
+    scrollLeft.current += delta;
+    const steps = Math.trunc(scrollLeft.current / WHEEL_STEP);
+    if (!steps) return;
+    scrollLeft.current -= steps * WHEEL_STEP;
 
     // Turn the wheel one notch in the direction of the scroll.
-    const step = newSelectedSong > selectedSong ? 1 : -1;
+    const step = Math.sign(steps);
     setIpodWheelPosition(
-      ((ipodWheelPosition - 1 + step + WHEEL_FRAMES) % WHEEL_FRAMES) + 1,
+      (position) =>
+        ((position - 1 + step + WHEEL_FRAMES) % WHEEL_FRAMES) + 1,
     );
+    setSelectedSong((song) =>
+      Math.min(Math.max(song + steps, 0), songList.length - 1),
+    );
+  };
 
-    // Keep the selected song on screen.
-    if (newSelectedSong < topRow) setTopRow(newSelectedSong);
-    else if (newSelectedSong >= topRow + VISIBLE_ROWS)
-      setTopRow(newSelectedSong - VISIBLE_ROWS + 1);
+  const onWheel = (e: React.WheelEvent) => {
+    // deltaMode 1 is lines (Firefox with a mouse wheel), not pixels.
+    spinWheel(e.deltaMode == 1 ? e.deltaY * 16 : e.deltaY);
+  };
 
-    setSelectedSong(newSelectedSong);
+  const onTouchMove = (e: React.TouchEvent) => {
+    const y = e.touches[0].clientY;
+    // Dragging up scrolls down the list, like scrolling a page.
+    if (lastTouchY.current != null) spinWheel(lastTouchY.current - y);
+    lastTouchY.current = y;
   };
 
   return (
@@ -164,15 +191,14 @@ const IpodScreen: FC<{ songs: Song[] }> = ({
         />
       </div>
 
-      {/* An invisible strip over the page: scrolling it turns the wheel. */}
-      <div className="ipod-screen-2" onScroll={spinWheel}>
-        <div className="spacer"></div>
-        {songList.map((song, index) => (
-          <div className="fake-song" key={index}>
-            {song.name}
-          </div>
-        ))}
-      </div>
+      {/* An invisible layer over the page: scrolling on it turns the wheel. */}
+      <div
+        className="ipod-screen-2"
+        onWheel={onWheel}
+        onTouchStart={(e) => (lastTouchY.current = e.touches[0].clientY)}
+        onTouchMove={onTouchMove}
+        onTouchEnd={() => (lastTouchY.current = null)}
+      />
     </div>
   );
 };
