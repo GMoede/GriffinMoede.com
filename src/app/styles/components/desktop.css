@@ -1,48 +1,91 @@
-.monitor-container {
+/*
+ * The desk scene is laid out on a 1600 x 1000 "stage" measured in --u units.
+ * --u is chosen so the whole stage fits the viewport, and the stage is
+ * centered, so the monitor, keyboard and mouse always stay in view together.
+ */
+.desktop-container {
+  --u: min(100vw / 1600, 100vh / 1000);
+  width: 100%;
+  height: 100%;
   position: relative;
-  display: flex;
-  flex-direction: row;
-  /* align-items: center; */
-  justify-content: center;
-  height: 1200px;
-  width: 80%;
-  min-width: 800px;
-  /* top: -100px; */
-  /* left: 60px; */
+  overflow: hidden;
+}
 
-  /* transform-origin: 50% 80% 600px; */
-  /* transform: perspective(700px) rotateX(-30deg) translateY(-600px)
-    translateX(100px) translateZ(-400px);
-  transform-style: flat; */
+.desk-stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(1600 * var(--u));
+  height: calc(1000 * var(--u));
+  transform: translate(-50%, -50%);
 }
 
 .monitor {
-  /* background-image: url("Desk/monitor.webp"); */
-  background-size: contain;
-  background-repeat: no-repeat;
-  /* background-color: purple; */
-  position: relative;
-  top: -80px;
-  /* width: 100%; */
-  width: 800px;
-  height: 800px;
-  left: 10%;
-  right: 15%;
+  position: absolute;
+  top: calc(80 * var(--u));
+  left: calc(50% - 340 * var(--u));
+  width: calc(680 * var(--u));
+  height: calc(680 * var(--u));
   display: flex;
-
   justify-content: center;
   align-items: center;
-
-  z-index: 2;
+  z-index: 3;
 }
 
 .monitor-image {
   position: absolute;
-  top: -23px;
+  top: -2.875%;
   left: 0;
   width: 100%;
   height: 100%;
   z-index: -1;
+}
+
+/* Keyboard sits just in front of the monitor; its cord tucks behind it. */
+.keyboard {
+  position: absolute;
+  top: calc(645 * var(--u));
+  left: calc(50% - 310 * var(--u));
+  width: calc(620 * var(--u));
+  z-index: 2;
+  clip-path: inset(3.5% 0 0 0);
+}
+
+/* The mouse image has a long cord on its left; trim it and the stray specks. */
+.mouse {
+  position: absolute;
+  top: calc(640 * var(--u));
+  left: calc(50% + 45 * var(--u));
+  width: calc(580 * var(--u));
+  z-index: 4;
+  transform-origin: 86% 77%;
+  rotate: 20deg;
+  clip-path: inset(8% 0 0 45%);
+}
+
+/* The desk's back edge sits behind the monitor; it tilts toward the viewer
+   so it always runs past the bottom of the screen. */
+.desk {
+  position: absolute;
+  top: calc(520 * var(--u));
+  left: 50%;
+  width: max(2800 * var(--u), 130vw);
+  height: calc(1000 * var(--u));
+  background-image: url("../../../../public/Desk/desk.webp");
+  background-size: cover;
+  background-position: top center;
+  transform-origin: top center;
+  transform: translateX(-50%) perspective(calc(900 * var(--u))) rotateX(55deg);
+  z-index: 0;
+}
+
+.desk-lamp {
+  position: absolute;
+  top: calc(165 * var(--u));
+  left: calc(50% - 790 * var(--u));
+  height: calc(470 * var(--u));
+  transform: rotateY(180deg);
+  z-index: 1;
 }
 
 .monitor-closeup {
@@ -60,77 +103,6 @@
   align-items: center;
 }
 
-.monitor img {
-  /* position: absolute; */
-  height: 100%;
-  /* z-index: 2; */
-  /* object-fit: contain; */
-  /* transform-style: flat; */
-}
-
-.keyboard-and-mouse {
-  position: absolute;
-  top: 648px;
-  left: calc(55% - 300px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  z-index: 2;
-  overflow: hidden;
-  width: 1000px;
-  /* background-color: red; */
-}
-
-.keyboard {
-  width: 700px;
-  position: relative;
-  top: -10px;
-  z-index: 2;
-  overflow: hidden;
-  clip-path: inset(40px 0 0 0);
-}
-
-.mouse-container {
-  background-color: black;
-}
-
-.mouse {
-  width: 600px;
-  position: relative;
-  top: -99px;
-  left: -200px;
-  z-index: 2;
-  rotate: 20deg;
-  clip-path: inset(50px 0 0 270px);
-  overflow: hidden;
-}
-
-.desktop-container {
-  width: 100%;
-  height: 100%;
-  position: relative;
-  /* left: 15%; */
-  top: 0px;
-  display: flex;
-  justify-content: center;
-  /* align-items: center; */
-  /* transform-origin: 50% 80% 600px; */
-  /* transform-style: preserve-3d; */
-}
-
-.desk {
-  background-image: url("../../../../public/Desk/desk.webp");
-  background-size: fill;
-  position: absolute;
-  top: 0px;
-  /* left: -10px; */
-  width: 2500px;
-  height: 1000px;
-  border-radius: 10px;
-  transform: perspective(900px) translateY(190px) translateZ(-200px)
-    rotateX(55deg);
-}
 .desk-closeup {
   /* background-image: url("../../../public/Desk/desk.webp"); */
   background-size: fill;
@@ -142,15 +114,6 @@
   border-radius: 10px;
   transform: perspective(900px) translateY(300px) translateZ(-200px)
     rotateX(55sdeg);
-}
-
-.desk-lamp {
-  transform: rotateY(180deg);
-  z-index: 2;
-  height: 450px;
-  position: absolute;
-  top: 170px;
-  left: calc(40% - 700px);
 }
 
 .profile-background {
@@ -290,7 +253,7 @@
   /* background-color: blue; */
   width: 80px;
   height: 60px;
-  left: 330px;
+  left: 58%;
   top: 20px;
   position: relative;
   display: flex;
